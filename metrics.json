@@ -1,0 +1,175 @@
+{
+  "best_model": "Random Forest",
+  "results": [
+    {
+      "model": "Majority-class baseline",
+      "accuracy": 0.966,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "roc_auc": 0.5,
+      "confusion_matrix": [
+        [
+          1932,
+          0
+        ],
+        [
+          68,
+          0
+        ]
+      ]
+    },
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.8585,
+      "precision": 0.1791044776119403,
+      "recall": 0.8823529411764706,
+      "f1": 0.2977667493796526,
+      "roc_auc": 0.9385047497259774,
+      "confusion_matrix": [
+        [
+          1657,
+          275
+        ],
+        [
+          8,
+          60
+        ]
+      ],
+      "best_params": {
+        "clf__C": 1
+      },
+      "cv_f1": 0.2712825790744975
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.96,
+      "precision": 0.4552238805970149,
+      "recall": 0.8970588235294118,
+      "f1": 0.6039603960396039,
+      "roc_auc": 0.9450394288150042,
+      "confusion_matrix": [
+        [
+          1859,
+          73
+        ],
+        [
+          7,
+          61
+        ]
+      ],
+      "best_params": {
+        "clf__max_depth": 10,
+        "clf__min_samples_leaf": 5
+      },
+      "cv_f1": 0.6025403049128948
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.993,
+      "precision": 0.9354838709677419,
+      "recall": 0.8529411764705882,
+      "f1": 0.8923076923076924,
+      "roc_auc": 0.9815948118377786,
+      "confusion_matrix": [
+        [
+          1928,
+          4
+        ],
+        [
+          10,
+          58
+        ]
+      ],
+      "best_params": {
+        "clf__max_depth": 10,
+        "clf__min_samples_leaf": 3
+      },
+      "cv_f1": 0.8611666050067825
+    }
+  ],
+  "feature_importance": [
+    [
+      "num__torque",
+      0.2022362612887407
+    ],
+    [
+      "num__rpm",
+      0.18497763822621272
+    ],
+    [
+      "num__power",
+      0.18082387584768586
+    ],
+    [
+      "num__tool_wear",
+      0.13432902878634184
+    ],
+    [
+      "num__strain",
+      0.12247566927081752
+    ],
+    [
+      "num__temp_diff",
+      0.09326427835132894
+    ],
+    [
+      "num__air_temp",
+      0.04651850323431568
+    ],
+    [
+      "num__process_temp",
+      0.02560257146419631
+    ],
+    [
+      "cat__type_M",
+      0.004378191785109951
+    ],
+    [
+      "cat__type_L",
+      0.0038745037956946365
+    ],
+    [
+      "cat__type_H",
+      0.0015194779495557558
+    ]
+  ],
+  "ablation": {
+    "original_features": 0.6533333333333333,
+    "with_extra_features": 0.8923076923076924
+  },
+  "ranges": {
+    "air_temp": [
+      295.3,
+      304.5,
+      300.00493
+    ],
+    "process_temp": [
+      305.7,
+      313.8,
+      310.00555999999995
+    ],
+    "rpm": [
+      1168.0,
+      2886.0,
+      1538.7761
+    ],
+    "torque": [
+      3.8,
+      76.6,
+      39.986909999999995
+    ],
+    "tool_wear": [
+      0.0,
+      253.0,
+      107.951
+    ]
+  },
+  "dataset": {
+    "rows": 10000,
+    "failures": 339,
+    "failure_rate": 0.0339,
+    "train_rows": 8000,
+    "test_rows": 2000
+  }
+}

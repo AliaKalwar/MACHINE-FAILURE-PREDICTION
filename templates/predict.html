@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Predict | Machine Failure Predictor{% endblock %}
+{% block body %}
+{% set labels = {"air_temp":"Air temperature (K)","process_temp":"Process temperature (K)","rpm":"Rotational speed (rpm)","torque":"Torque (Nm)","tool_wear":"Tool wear (min)"} %}
+{% set steps = {"air_temp":0.1,"process_temp":0.1,"rpm":1,"torque":0.1,"tool_wear":1} %}
+<h1>Predict failure</h1>
+<p class="mute">Change a value and the prediction updates.</p>
+<div class="grid g2" style="margin-top:16px;align-items:start">
+  <div class="card">
+    <div class="field"><label>Product type</label>
+      <div class="seg" id="seg"><button data-v="L">L</button><button data-v="M" class="on">M</button><button data-v="H">H</button></div>
+    </div>
+    {% for k, v in m.ranges.items() %}
+    <div class="field">
+      <label><span>{{ labels[k] }}</span><span class="small">{{ v[0]|round(1) }} to {{ v[1]|round(1) }}</span></label>
+      <div class="row">
+        <input type="range" id="{{ k }}_r" min="{{ v[0] }}" max="{{ v[1] }}" step="{{ steps[k] }}" value="{{ v[2] }}">
+        <input type="number" id="{{ k }}" step="{{ steps[k] }}" value="{{ v[2]|round(1) }}">
+      </div>
+    </div>
+    {% endfor %}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn s" onclick="preset('ok')">Typical machine</button>
+      <button class="btn s" onclick="preset('risk')">High-stress example</button>
+    </div>
+    <p id="err" style="color:var(--bad);margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h3>Result</h3>
+    <div class="gauge">
+      <svg viewBox="0 0 200 115">
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--bg)" stroke-width="16" stroke-linecap="round"/>
+        <path id="arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--ok)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 251.3"/>
+      </svg>
+      <div class="gnum" id="gnum">-</div>
+      <div class="mute small">failure probability ({{ best }})</div>
+      <p style="margin:10px 0 4px"><span class="tag ok" id="level">Waiting</span></p>
+    </div>
+    <h3 style="margin-top:16px">All three models</h3>
+    <div id="models"></div>
+    <p class="mute small" style="margin-top:12px">A model predicts failure when its probability is above 50%. The models are trained with class weights, so the percentages are better read as a risk score than as an exact chance.</p>
+  </div>
+</div>
+
+<script>
+const ids=["air_temp","process_temp","rpm","torque","tool_wear"];
+let type="M", timer=null;
+const P={ok:{type:"M",air_temp:300,process_temp:310,rpm:1500,torque:40,tool_wear:50},
+         risk:{type:"L",air_temp:302,process_temp:311.5,rpm:1300,torque:62,tool_wear:215}};
+function setType(t){type=t;document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.v===t));}
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{setType(b.dataset.v);schedule();});
+ids.forEach(i=>{
+  const n=document.getElementById(i), r=document.getElementById(i+"_r");
+  r.oninput=()=>{n.value=r.value;schedule();};
+  n.oninput=()=>{r.value=n.value;schedule();};
+});
+function preset(k){const p=P[k];setType(p.type);ids.forEach(i=>{document.getElementById(i).value=p[i];document.getElementById(i+"_r").value=p[i];});run();}
+function schedule(){clearTimeout(timer);timer=setTimeout(run,220);}
+function color(p){return p<0.2?"var(--ok)":(p<0.5?"var(--acc)":"var(--bad)");}
+async function run(){
+  const body={type};ids.forEach(i=>body[i]=document.getElementById(i).value);
+  const r=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json(), err=document.getElementById("err");
+  if(!r.ok){err.textContent=d.error;return;} err.textContent="";
+  const main=d.predictions[d.best].probability;
+  const arc=document.getElementById("arc");
+  arc.setAttribute("stroke-dasharray",(main*251.3)+" 251.3");
+  arc.setAttribute("stroke",color(main));
+  document.getElementById("gnum").textContent=(main*100).toFixed(1)+"%";
+  const lv=document.getElementById("level");
+  lv.textContent=main<0.2?"Low risk":(main<0.5?"Elevated risk":"High risk");
+  lv.className="tag "+(main<0.2?"ok":(main<0.5?"warn":"bad"));
+  const box=document.getElementById("models");box.innerHTML="";
+  for(const [n,v] of Object.entries(d.predictions)){
+    const t=v.label?'<span class="tag bad">Failure</span>':'<span class="tag ok">No failure</span>';
+    box.insertAdjacentHTML("beforeend",
+      `<div class="mrow"><span>${n}${n===d.best?" *":""}</span><div class="track"><div class="fill" style="width:${(v.probability*100).toFixed(1)}%;background:${color(v.probability)}"></div></div><span>${(v.probability*100).toFixed(0)}%</span></div>
+       <div style="text-align:right;margin-top:-5px">${t}</div>`);
+  }
+}
+run();
+</script>
+{% endblock %}

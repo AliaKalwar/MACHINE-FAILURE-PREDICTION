@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Models | Machine Failure Predictor{% endblock %}
+{% block body %}
+{% set ml = m.results[1:] %}
+{% set bf1 = (ml|map(attribute='f1')|max) %}
+{% set bre = (ml|map(attribute='recall')|max) %}
+{% set bpr = (ml|map(attribute='precision')|max) %}
+<h1>Model comparison</h1>
+<p class="mute">Test set of {{ m.dataset.test_rows }} machines, stratified 80/20 split. Encoding and scaling are fitted on the training data only. Hyper-parameters were tuned with 5-fold cross-validation on the training set.</p>
+
+<div class="card" style="margin:16px 0;overflow-x:auto">
+<table>
+<tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th></tr>
+{% for r in m.results %}
+<tr class="{% if r.model == m.best_model %}best{% endif %}">
+<td>{{ r.model }}{% if r.model == m.best_model %} <span class="tag warn">selected</span>{% endif %}</td>
+<td>{{ "%.3f"|format(r.accuracy) }}</td>
+<td class="{% if loop.index0>0 and r.precision==bpr %}hi{% endif %}">{{ "%.3f"|format(r.precision) }}</td>
+<td class="{% if loop.index0>0 and r.recall==bre %}hi{% endif %}">{{ "%.3f"|format(r.recall) }}</td>
+<td class="{% if loop.index0>0 and r.f1==bf1 %}hi{% endif %}">{{ "%.3f"|format(r.f1) }}</td>
+<td>{{ "%.3f"|format(r.roc_auc) }}</td></tr>
+{% endfor %}
+</table>
+<p class="mute small" style="margin:10px 0 0">Orange numbers are the best of the three models for that metric. The baseline always predicts "no failure", so its accuracy is high but it catches no failures.</p>
+</div>
+
+<div class="grid g2">
+  <div class="card"><h3>Precision, recall and F1</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-top:22px">
+    {% for r in m.results %}
+      <div><div class="bars">
+        <div style="height:{{ (r.precision*100)|round }}%;background:var(--blue)"><span>{{ "%.2f"|format(r.precision) }}</span></div>
+        <div style="height:{{ (r.recall*100)|round }}%;background:var(--ok)"><span>{{ "%.2f"|format(r.recall) }}</span></div>
+        <div style="height:{{ (r.f1*100)|round }}%;background:var(--acc)"><span>{{ "%.2f"|format(r.f1) }}</span></div>
+      </div><div class="small mute" style="text-align:center;margin-top:6px">{{ r.model.replace("Majority-class baseline","Baseline") }}</div></div>
+    {% endfor %}
+    </div>
+    <p class="small" style="margin:12px 0 0"><span style="color:var(--blue)">&#9632;</span> precision &nbsp; <span style="color:var(--ok)">&#9632;</span> recall &nbsp; <span style="color:var(--acc)">&#9632;</span> F1</p>
+  </div>
+
+  <div class="card"><h3>Random Forest feature importance</h3>
+    {% set top = m.feature_importance[0][1] %}
+    {% for n, v in m.feature_importance %}
+    <div class="mrow" style="grid-template-columns:120px 1fr 44px">
+      <span>{{ n.split("__")[-1] }}</span>
+      <div class="track"><div class="fill" style="width:{{ (v/top*100)|round }}%;background:var(--acc)"></div></div>
+      <span class="mute small">{{ "%.3f"|format(v) }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if m.ablation %}
+<div class="card" style="margin-top:14px">
+  <h3>Effect of the three extra features</h3>
+  <p class="mute" style="margin:0">Random Forest F1 with the original numeric features only: <b style="color:var(--text)">{{ "%.3f"|format(m.ablation.original_features) }}</b>. With temperature difference, power and strain added: <b style="color:var(--text)">{{ "%.3f"|format(m.ablation.with_extra_features) }}</b>.</p>
+</div>
+{% endif %}
+
+<h2>Confusion matrices</h2>
+<div class="grid g4">
+{% for r in m.results %}
+{% set c = r.confusion_matrix %}
+{% set s0 = c[0][0]+c[0][1] %}{% set s1 = c[1][0]+c[1][1] %}
+<div class="card"><b>{{ r.model }}</b>
+<div class="cm" style="margin-top:10px">
+  <div class="h"></div><div class="h">Pred. OK</div><div class="h">Pred. fail</div>
+  <div class="h">Actual OK</div>
+  <div style="background:rgba(52,195,143,{{ (c[0][0]/s0*0.35)|round(2) }})">{{ c[0][0] }}</div>
+  <div style="background:rgba(239,83,80,{{ (c[0][1]/s0*0.9)|round(2) }})">{{ c[0][1] }}</div>
+  <div class="h">Actual fail</div>
+  <div style="background:rgba(239,83,80,{{ (c[1][0]/s1*0.5)|round(2) }})">{{ c[1][0] }}</div>
+  <div style="background:rgba(52,195,143,{{ (c[1][1]/s1*0.5)|round(2) }})">{{ c[1][1] }}</div>
+</div></div>
+{% endfor %}
+</div>
+{% endblock %}

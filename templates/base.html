@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Machine Failure Predictor{% endblock %}</title>
+<script>
+try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}
+</script>
+<style>
+:root{--bg:#0f141a;--bg2:#0b0f14;--panel:#171e27;--line:#2a3441;--text:#e8edf3;--mute:#8896a8;--acc:#f5a524;--bad:#ef5350;--ok:#34c38f;--blue:#4c9aff}
+[data-theme=light]{--bg:#f1f4f8;--bg2:#e6ebf1;--panel:#ffffff;--line:#dbe1e9;--text:#17202b;--mute:#5d6b7c;--acc:#d97b00;--bad:#d32f2f;--ok:#16a06b;--blue:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif;line-height:1.55}
+nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;padding:12px 26px;background:var(--panel);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;margin-right:auto;display:flex;align-items:center;gap:10px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--acc);display:inline-block}
+nav a{color:var(--mute);text-decoration:none;padding:6px 13px;border-radius:7px;font-size:.95rem}
+nav a:hover,nav a.on{color:var(--text);background:var(--bg)}
+.tg{margin-left:6px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 10px;cursor:pointer}
+main{max-width:1060px;margin:0 auto;padding:30px 20px 56px}
+h1{font-size:1.9rem;margin:0 0 6px}
+h2{font-size:1.2rem;margin:26px 0 12px}
+h3{font-size:1.02rem;margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:.85rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.btn{display:inline-block;padding:10px 18px;border:0;border-radius:8px;font-weight:700;cursor:pointer;text-decoration:none;font-size:.93rem}
+.btn.p{background:var(--acc);color:#1b1204}
+.btn.s{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.hero{padding:36px 30px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:18px}
+.hero h1{font-size:2.2rem;line-height:1.2}
+.stat .v{font-size:1.9rem;font-weight:700;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th.l,td.l{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.4px}
+tr.best td{background:rgba(245,165,36,.08)}
+td.hi{color:var(--acc);font-weight:700}
+.tag{padding:2px 10px;border-radius:12px;font-weight:700;font-size:.78rem;display:inline-block}
+.tag.bad{background:rgba(239,83,80,.16);color:var(--bad)}
+.tag.ok{background:rgba(52,195,143,.16);color:var(--ok)}
+.tag.warn{background:rgba(245,165,36,.16);color:var(--acc)}
+footer{border-top:1px solid var(--line);color:var(--mute);text-align:center;padding:20px;font-size:.84rem}
+.field{margin-bottom:13px}
+.field label{display:flex;justify-content:space-between;color:var(--mute);font-size:.88rem;margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 96px;gap:10px;align-items:center}
+input[type=number]{width:100%;padding:8px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:7px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:8px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:7px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--acc);color:#1b1204;border-color:var(--acc)}
+.gauge{text-align:center}
+.gauge svg{width:100%;max-width:290px}
+.gnum{font-size:2.2rem;font-weight:700;margin-top:-58px}
+.mrow{display:grid;grid-template-columns:150px 1fr 50px;gap:10px;align-items:center;margin:9px 0;font-size:.9rem}
+.track{height:9px;background:var(--bg);border-radius:5px;overflow:hidden}
+.fill{height:100%;border-radius:5px}
+.bars{display:flex;gap:5px;align-items:flex-end;height:120px}
+.bars div{flex:1;border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars span{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:.7rem;color:var(--mute)}
+.cm{display:grid;grid-template-columns:62px 1fr 1fr;gap:5px;text-align:center;font-size:.82rem}
+.cm div{padding:12px 3px;border-radius:7px;background:var(--bg)}
+.cm .h{background:none;padding:5px 0;color:var(--mute)}
+img.plot{width:100%;border-radius:8px;background:#fff}
+@media(max-width:640px){.hero h1{font-size:1.6rem}.mrow{grid-template-columns:100px 1fr 44px}nav{padding:10px 12px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><i></i>Machine Failure Predictor</div>
+  <a class="{% if request.path=='/' %}on{% endif %}" href="/">Home</a>
+  <a class="{% if request.path=='/predict' %}on{% endif %}" href="/predict">Predict</a>
+  <a class="{% if request.path=='/compare' %}on{% endif %}" href="/compare">Models</a>
+  <a class="{% if request.path=='/data' %}on{% endif %}" href="/data">Data</a>
+  <button class="tg" onclick="tgl()">Theme</button>
+</nav>
+<main>{% block body %}{% endblock %}</main>
+<footer>Machine Learning semester project, Fall 2026. Dataset: AI4I 2020 Predictive Maintenance, UCI (CC BY 4.0).</footer>
+<script>
+function tgl(){var h=document.documentElement,n=h.getAttribute("data-theme")==="dark"?"light":"dark";h.setAttribute("data-theme",n);try{localStorage.setItem("theme",n)}catch(e){}}
+</script>
+</body>
+</html>

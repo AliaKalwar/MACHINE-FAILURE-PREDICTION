@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+{% set best = (m.results|selectattr('model','equalto',m.best_model)|list)[0] %}
+<section class="hero">
+  <span class="tag warn">Predictive maintenance</span>
+  <h1 style="margin-top:12px">Predict machine failure from its operating conditions</h1>
+  <p class="mute" style="max-width:600px">Enter the temperatures, speed, torque and tool wear of a machine and the trained models return the chance of a failure. The data has {{ "{:,}".format(m.dataset.rows) }} production records.</p>
+  <p style="margin-top:18px"><a class="btn p" href="/predict">Try a prediction</a> <a class="btn s" href="/compare">See model results</a></p>
+</section>
+
+<div class="grid g4">
+  <div class="card stat"><div class="v">{{ "{:,}".format(m.dataset.rows) }}</div><div class="mute small">records</div></div>
+  <div class="card stat"><div class="v">{{ m.dataset.failures }}</div><div class="mute small">failures ({{ (m.dataset.failure_rate*100)|round(1) }}%)</div></div>
+  <div class="card stat"><div class="v">{{ "%.2f"|format(best.f1) }}</div><div class="mute small">F1 of {{ m.best_model }} on the test set</div></div>
+  <div class="card stat"><div class="v">{{ "%.2f"|format(best.recall) }}</div><div class="mute small">recall (share of failures caught)</div></div>
+</div>
+
+<h2>How the project works</h2>
+<div class="grid g4">
+  <div class="card"><h3>1. Data</h3><p class="mute small">AI4I 2020 dataset from UCI. Identifier and failure-cause columns are removed before training.</p></div>
+  <div class="card"><h3>2. Models</h3><p class="mute small">Logistic Regression, Decision Tree and Random Forest, compared with a baseline that always says no failure.</p></div>
+  <div class="card"><h3>3. Evaluation</h3><p class="mute small">Only {{ (m.dataset.failure_rate*100)|round(1) }}% of rows are failures, so precision, recall and F1 are used and not only accuracy.</p></div>
+  <div class="card"><h3>4. Website</h3><p class="mute small">A Flask app loads the saved model and gives a live prediction for any input.</p></div>
+</div>
+{% endblock %}

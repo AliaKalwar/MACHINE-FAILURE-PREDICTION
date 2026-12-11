@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Data | Machine Failure Predictor{% endblock %}
+{% block body %}
+<h1>Data and method</h1>
+<p class="mute">Source: UCI Machine Learning Repository, AI4I 2020 Predictive Maintenance Dataset, {{ "{:,}".format(m.dataset.rows) }} rows, licence CC BY 4.0.</p>
+
+<div class="grid g2" style="margin-top:14px;align-items:start">
+  <div class="card"><h3>Input features</h3>
+    <table>
+      <tr><th>Feature</th><th class="l">Meaning</th></tr>
+      <tr><td>type</td><td class="l">Product quality class L, M or H</td></tr>
+      <tr><td>air_temp</td><td class="l">Air temperature in kelvin</td></tr>
+      <tr><td>process_temp</td><td class="l">Process temperature in kelvin</td></tr>
+      <tr><td>rpm</td><td class="l">Rotational speed</td></tr>
+      <tr><td>torque</td><td class="l">Torque in newton metres</td></tr>
+      <tr><td>tool_wear</td><td class="l">Minutes the tool has been used</td></tr>
+    </table>
+    <p class="mute small" style="margin:10px 0 0">Target: machine failure (0 or 1).</p>
+  </div>
+  <div class="card"><h3>Extra features we calculated</h3>
+    <table>
+      <tr><th>Feature</th><th class="l">Formula</th></tr>
+      <tr><td>temp_diff</td><td class="l">process_temp minus air_temp</td></tr>
+      <tr><td>power</td><td class="l">torque x rpm x 2 pi / 60</td></tr>
+      <tr><td>strain</td><td class="l">torque x tool_wear</td></tr>
+    </table>
+    <p class="mute small" style="margin:10px 0 0">All three use only the inputs a user can enter, so nothing from the future is needed.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Leakage audit</h3>
+  <table>
+    <tr><th>Column</th><th class="l">Decision</th><th class="l">Reason</th></tr>
+    <tr><td>UDI, Product ID</td><td class="l">Removed</td><td class="l">Row identifiers, no meaning for a new machine</td></tr>
+    <tr><td>TWF, HDF, PWF, OSF, RNF</td><td class="l">Removed</td><td class="l">They describe the cause of a failure, so they exist only after the failure happened</td></tr>
+  </table>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Pre-processing</h3>
+  <p class="mute" style="margin:0">Type is one-hot encoded and the numeric columns are standardised. Both steps are inside the scikit-learn pipeline, so they are fitted on the training part only. The split is stratified because failures are rare.</p>
+</div>
+
+{% if img %}
+<h2>Exploratory plots</h2>
+<div class="grid g2">
+  {% if img.class_distribution %}<div class="card"><h3>Figure 1. Class distribution</h3><img class="plot" alt="Class distribution" src="data:image/png;base64,{{ img.class_distribution }}"></div>{% endif %}
+  {% if img.correlation %}<div class="card"><h3>Figure 2. Correlation matrix</h3><img class="plot" alt="Correlation matrix" src="data:image/png;base64,{{ img.correlation }}"></div>{% endif %}
+</div>
+{% if img.feature_distributions %}
+<div class="card" style="margin-top:14px"><h3>Figure 3. Feature distributions for failure and no failure</h3><img class="plot" alt="Feature distributions" src="data:image/png;base64,{{ img.feature_distributions }}"></div>
+{% endif %}
+{% endif %}
+{% endblock %}
