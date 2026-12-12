@@ -86,7 +86,7 @@ Push the project to GitHub (with `model.joblib`, `metrics.json` and `eda/`, but 
 
 - **Tools:** Claude (Anthropic) and ChatGPT (OpenAI).
 - **Used for:** debugging, explaining technical points, rewriting the report text, preparing slides and checking report numbers against the program output.
-- **Share:** roughly 25% of the effort was AI-assisted, mostly wording, layout and debugging.
+- **Share:** roughly 15% of the effort was AI-assisted, mostly wording, layout and debugging.
 - **What we checked ourselves:** we ran `train.py` and the notebook and compared every number in the report with `results_table.csv`, `metrics.json` and `error_analysis.csv`. We reviewed the error analysis so we can explain it.
 
 ## Reference
