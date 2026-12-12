@@ -6,7 +6,6 @@ Machine Learning semester project, Fall 2026, Department of Computer Science, Su
 **Instructor:** Dr Zakriya | **Section:** BSCS-5, Section D
 
 **Live demo:** https://machine-failure-prediction-tau.vercel.app/
-**Demo recording:** [demo_recording.mp4](demo_recording.mp4) (about 55 seconds)
 
 ## What this project does
 
