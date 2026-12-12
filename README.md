@@ -38,15 +38,7 @@ https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 
 The Random Forest was chosen by cross-validated F1 (0.861), not by the test set. With only 68 test failures, a bootstrap 95% interval for its F1 is 0.828 to 0.941. The three derived features raise test F1 from 0.653 to 0.892.
 
-## Web app screenshots
 
-| Home | Predict (typical machine) | Predict (high-stress example) |
-| --- | --- | --- |
-| ![Home](screenshots/app_home.png) | ![Typical](screenshots/app_predict_typical.png) | ![High stress](screenshots/app_predict_risk.png) |
-
-| Models | Data |
-| --- | --- |
-| ![Models](screenshots/app_models.png) | ![Data](screenshots/app_data.png) |
 
 ## Project files
 
